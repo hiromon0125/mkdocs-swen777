@@ -10,7 +10,7 @@ python3 courseProjectCode/performance-testing/run-suite.py --label baseline
 
 This builds the image, runs load, stress, and spike testing three times each, and stops its containers after each run. The default run takes about 20–25 minutes. Each repetition rotates the test order. MkDocs starts fresh before every run, and each profile begins with an excluded 10-second warmup. Labels must be unique: use `--label baseline-2` for another campaign. The runner refuses to overwrite completed results.
 
-The benchmark installs **this checkout of MkDocs**, rather than downloading MkDocs from PyPI. The base Python 3.12.12 image is pinned by digest and all Python dependencies are pinned in [`requirements.txt`](../../courseProjectCode/performance-testing/requirements.txt). The generated fixture lives in the container filesystem, avoiding host source-mount performance differences. No production application source is changed.
+The benchmark installs **this checkout of MkDocs**, rather than downloading MkDocs from PyPI. The base Python 3.12.12 image is pinned by digest and all Python dependencies are pinned in [`requirements.txt`](../../courseProjectCode/performance-testing/requirements.txt). Note that `requirements.txt` was compiled for `aarch64-unknown-linux-gnu` (arm64) and carries no hashes; it has not been resolved on x86_64, so reproducing on x86_64 requires recompiling it for that platform. The generated fixture lives in the container filesystem, avoiding host source-mount performance differences. No production application source is changed.
 
 Generate the summaries and charts after the campaign finishes:
 

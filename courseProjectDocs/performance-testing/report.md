@@ -33,7 +33,7 @@ The fixed offline fixture contains a homepage and 20 Markdown pages, each with 1
 
 | Setting | Recorded value |
 |---|---|
-| Source commit | `6fa95ce02fd4c0ed359d29daf5fed6fd33ffca1a`; exact source and harness hashes retained in suite manifest |
+| Source commit | `6fa95ce02fd4c0ed359d29daf5fed6fd33ffca1a`; Python source (`mkdocs/**/*.py`) and harness hashes retained in suite manifest — the source hashes do not cover `pyproject.toml`, `hatch_build.py`, or the theme templates/CSS/JS under `mkdocs/themes`, and the campaign ran with `skip_build: true`, so the hashes alone do not tie the recorded image ID to those files |
 | Image ID | `sha256:92920a4f3e64cfb5153a077365ca396dd2daa4f17f6e24f43dc1b5ab0d52242d` |
 | Docker server / Compose | 29.9.3 / 5.7.1 |
 | Container OS / architecture | Linux / aarch64 |
@@ -105,7 +105,7 @@ The following values are the **median of the three per-run phase statistics**; p
 
 ### Performance finding S1: higher concurrency increases delays and errors without proportional throughput
 
-Doubling the target from 200 to 400 users changed median successful throughput from **718.40 to 711.67 req/s (-0.9%)**, while median p95 changed from 1235.58 to 2004.89 ms. At 400 users the median failure rate was 10.196%, median mean app CPU was 94.31%, and the highest sampled app RSS was 39.68 MiB. This is an observed capacity limit for this workload/configuration; increasing users does not scale useful throughput proportionally.
+Doubling the target from 200 to 400 users changed median successful throughput from **718.40 to 711.67 req/s (-0.9%)**, while median p95 changed from 1235.58 to 2004.89 ms. At 400 users the median failure rate was 10.196%, median mean app CPU was 94.31%, and the highest sampled app RSS was 39.68 MiB. This is an observed capacity limit for this workload/configuration; increasing users does not scale useful throughput proportionally. Per-run throughput varied more than the median change suggests: at 200 users the three runs were 733.37, 603.47, and 718.40 successful req/s, and at 400 users they were 712.47, 574.47, and 711.67 — the second repetition ran roughly 20% below the other two at both levels, so the 712–718 req/s figures are medians, not the full per-run range.
 
 The generator peaked at 193.10% aggregate CPU during the 400-user phases against its 200% nominal allowance; the busiest individual process peaked at 97.30% against a single-core ceiling near 100%. Mean generator CPU across those phases ranged from 107.48% to 113.89%. One of the 90 one-second samples had an individual process at or above 90%; no Locust CPU-saturation warning was emitted in the final campaign. Sustained generator saturation was not observed, but brief generator contention could affect peak-load measurements. Low app RSS relative to the 512 MiB limit means memory exhaustion was not the observed limiting symptom. Request error details and cgroup throttling remain available in the raw files; an exact function-level or kernel-level cause was not established.
 
@@ -113,7 +113,7 @@ The generator peaked at 193.10% aggregate CPU during the 400-user phases against
 
 ### Design and configuration
 
-After ten seconds of warmup, Locust holds ten users for 30 seconds, jumps to 100 users for 15 seconds at a 400-users/s spawn rate, then returns to ten users for 45 seconds. The spike is a tenfold sudden increase, rather than a sequence of gradual stress stages. Total scheduled duration is 100 seconds per repetition. Actual observed users are saved so that target changes are not mistaken for immediate completion of all outstanding requests.
+After ten seconds of warmup, Locust holds ten users for 30 seconds, jumps to 100 users for 15 seconds at a 400-users/s spawn rate, then returns to ten users for 45 seconds. The spike is a tenfold sudden increase, rather than a sequence of gradual stress stages. It tests a sudden jump, not a burst past capacity: at 100 users the stress test was still comfortable (0.171% median failure rate, 35.46 ms median p95). Total scheduled duration is 100 seconds per repetition. Actual observed users are saved so that target changes are not mistaken for immediate completion of all outstanding requests.
 
 ### Results
 
